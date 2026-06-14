@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Events Project Tracker</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=boska@400,500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#edeae5; --color-border:#d4d1ca;
+      --color-text:#28251d; --color-text-muted:#6f6c66; --color-text-faint:#a19d95; --color-text-inverse:#f9f8f4;
+      --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-primary-highlight:#dceae7;
+      --color-success:#437a22; --color-warning:#964219; --color-error:#a12c7b;
+      --radius-sm:0.5rem; --radius-md:0.75rem; --radius-lg:1rem; --radius-xl:1.25rem; --radius-full:999px;
+      --shadow-sm:0 1px 2px rgba(30,27,24,.06); --shadow-md:0 10px 30px rgba(30,27,24,.08);
+      --font-display:'Boska', Georgia, serif; --font-body:'Satoshi', Inter, sans-serif;
+      --transition:180ms cubic-bezier(.16,1,.3,1);
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#2a2825; --color-border:#393836;
+      --color-text:#cdccca; --color-text-muted:#989692; --color-text-faint:#6e6b67; --color-text-inverse:#1a1917;
+      --color-primary:#4f98a3; --color-primary-hover:#68aeb8; --color-primary-highlight:#243335;
+      --color-success:#6daa45; --color-warning:#bb653b; --color-error:#d163a7;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.22); --shadow-md:0 10px 30px rgba(0,0,0,.28);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 64 64" fill="none" aria-label="Tracker logo">
+            <rect x="6" y="14" width="52" height="38" rx="10" stroke="currentColor" stroke-width="4"></rect>
+            <path d="M18 24h28l8 8v8a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6Z" fill="currentColor" opacity=".12"></path>
+            <path d="M18 24h18l6 8h10" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <div>
+            <div class="tag">Local web app</div>
+            <div class="logo-name">Show Ops</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="themeToggle" aria-label="Toggle theme">◐</button>
+      </div>
+    </aside>
+  </div>
+</body>
+</html><div><label>Lead crew name<input id="leadCrewInput" placeholder="Crew chief or lead tech"></label></div>
+      </div>
+      <div style="margin-top:12px"><label>Notes<textarea id="projectNotesInput" placeholder="Load-in instructions, department notes, site access, or client reminders"></textarea></label></div>
+      <div style="margin-top:16px" class="row"><span class="tiny">A starter project creates crew, equipment, schedule, and time folders automatically.</span><button class="btn btn-primary" id="saveProjectBtn">Save project</button></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="entryModal">
+    <div class="modal-panel">
+      <div class="card-head"><div><h2>Add time entry</h2><p class="muted">Track exact start and end times for any crew member.</p></div><button id="closeEntryModal">✕</button></div>
+      <div class="form-grid">
+        <div><label>Crew member<input id="entryCrew" placeholder="John Smith"></label></div>
+        <div><label>Phase<select id="entryPhase"><option>Setup</option><option>Show</option><option>Strike</option></select></label></div>
+        <div><label>Start<input id="entryStart" type="datetime-local"></label></div>
+        <div><label>End<input id="entryEnd" type="datetime-local"></label></div>
+      </div>
+      <div style="margin-top:12px"><label>Notes<textarea id="entryNotes" placeholder="Forklift assist, followspot, A2, stage left, overtime, etc."></textarea></label></div>
+      <div style="margin-top:16px" class="row"><span class="tiny">Hours are calculated automatically.</span><button class="btn btn-primary" id="saveEntryBtn">Add entry</button></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="manageModal">
+    <div class="modal-panel">
+      <div class="card-head"><div><h2 id="manageTitle">Add record</h2><p class="muted" id="manageSubtitle">Enter details below.</p></div><button id="closeManageModal">✕</button></div>
+      <div id="manageBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const seedProjects = [{
+      id: crypto.randomUUID(),
+      name: 'Summer Stage NYC',
+      client: 'Summer Arts Group',
+      venue: 'Central Park Shell',
+      date: '2026-07-18',
+      status: 'Confirmed',
+      notes: 'Festival setup with audio, lighting, LED wall, and backstage support.',
+      crew: [
+        { id: crypto.randomUUID(), name: 'Mike R.', role: 'Show Caller', call: '08:00 AM', status: 'Confirmed', notes: 'Lead comms' },
+        { id: crypto.randomUUID(), name: 'Jen T.', role: 'Lighting Tech', call: '09:00 AM', status: 'Checked in', notes: 'FOH package' },
+        { id: crypto.randomUUID(), name: 'Luis P.', role: 'Audio A2', call: '09:00 AM', status: 'Confirmed', notes: 'Wireless and patch' },
+        { id: crypto.randomUUID(), name: 'Chris B.', role: 'Stagehand', call: '08:30 AM', status: 'Pending', notes: 'Deck and cable runs' }
+      ],
+      equipment: [
+        { id: crypto.randomUUID(), item: 'LED Wall Panels', qty: 24, status: 'Ready', notes: 'Truck 2' },
+        { id: crypto.randomUUID(), item: 'Moving Lights', qty: 18, status: 'Prepped', notes: 'Need power distro check' },
+        { id: crypto.randomUUID(), item: 'Wireless Mics', qty: 10, status: 'Ready', notes: 'Label talent channels' }
+      ],
+      schedule: [
+        { id: crypto.randomUUID(), label: 'Load-in', time: '07:00 AM', notes: 'Dock access opens' },
+        { id: crypto.randomUUID(), label: 'Setup Complete', time: '02:00 PM', notes: 'Client walk-through' },
+        { id: crypto.randomUUID(), label: 'Doors', time: '05:30 PM', notes: 'Security sweep before doors' },
+        { id: crypto.randomUUID(), label: 'Show Start', time: '06:30 PM', notes: 'Playback and intro roll' },
+        { id: crypto.randomUUID(), label: 'Strike', time: '10:15 PM', notes: 'Truck pack after audience clear' }
+      ],
+      timeEntries: [
+        { id: crypto.randomUUID(), crew: 'Mike R.', phase: 'Setup', start: '2026-07-18T08:00', end: '2026-07-18T13:30', notes: 'Advance and crew brief' },
+        { id: crypto.randomUUID(), crew: 'Mike R.', phase: 'Show', start: '2026-07-18T17:30', end: '2026-07-18T22:15', notes: 'Calling show' },
+        { id: crypto.randomUUID(), crew: 'Mike R.', phase: 'Strike', start: '2026-07-18T22:30', end: '2026-07-19T00:15', notes: 'Truck pack and lock-up' }
+      ]
+    }];
+
+    const state = { projects: structuredClone(seedProjects), currentProjectId: null, activeFolder: 'overview', activeTimer: null, timerInterval: null, theme: 'light' };
+    state.currentProjectId = state.projects[0].id;
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => document.querySelectorAll(s);
+
+    function currentProject() { return state.projects.find(p => p.id === state.currentProjectId); }
+    function hoursBetween(start, end) { return Math.max(0, (new Date(end) - new Date(start)) / 36e5); }
+    function formatHours(n) { return `${n.toFixed(1)} hrs`; }
+    function formatDateTime(value) {
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleString([], { year:'numeric', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+    }
+    function formatDuration(ms) {
+      const secs = Math.floor(ms / 1000), h = String(Math.floor(secs / 3600)).padStart(2,'0'), m = String(Math.floor((secs % 3600) / 60)).padStart(2,'0'), s = String(secs % 60).padStart(2,'0');
+      return `${h}:${m}:${s}`;
+    }
+    function projectTotals(project) {
+      const totals = { Setup:0, Show:0, Strike:0 };
+      project.timeEntries.forEach(entry => totals[entry.phase] += hoursBetween(entry.start, entry.end));
+      return totals;
+    }
+    function escapeCsv(value) { return '"' + String(value ?? '').replaceAll('"', '""') + '"'; }
+    function downloadText(name, text, type='text/plain') {
+      const blob = new Blob([text], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    }
+
+    function renderProjects() {
+      const wrap = $('#projectList');
+      wrap.innerHTML = '';
+      state.projects.forEach(project => {
+        const btn = document.createElement('button');
+        btn.className = `project-btn ${project.id === state.currentProjectId ? 'active' : ''}`;
+        btn.innerHTML = `<strong>${project.name}</strong><br><span class="tiny">${project.venue} · ${project.date}</span>`;
+        btn.onclick = () => { state.currentProjectId = project.id; render(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderFolders() {
+      $$('.folder-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.folder === state.activeFolder));
+      ['overview','crew','equipment','schedule','time'].forEach(name => $(`#folder-${name}`).classList.toggle('hidden', name !== state.activeFolder));
+    }
+
+    function renderProjectDetails() {
+      const project = currentProject();
+      const totals = projectTotals(project);
+      const totalHours = totals.Setup + totals.Show + totals.Strike;
+      $('#projectTitle').textContent = project.name;
+      $('#projectSummary').textContent = `Client: ${project.client} · Venue: ${project.venue} · Date: ${project.date}`;
+      $('#projectStatus').textContent = project.status;
+      $('#metaClient').textContent = project.client;
+      $('#metaVenue').textContent = project.venue;
+      $('#metaDate').textContent = project.date;
+      $('#metaNotes').textContent = project.notes;
+      $('#crewCount').textContent = project.crew.length;
+      $('#equipmentCount').textContent = project.equipment.length;
+      $('#scheduleCount').textContent = project.schedule.length;
+      $('#hoursCount').textContent = totalHours.toFixed(1);
+      $('#setupTotal').textContent = formatHours(totals.Setup);
+      $('#showTotal').textContent = formatHours(totals.Show);
+      $('#strikeTotal').textContent = formatHours(totals.Strike);
+
+      $('#crewTable').innerHTML = project.crew.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.role}</td><td>${c.call}</td><td>${c.status}</td><td>${c.notes}</td><td><button class="list-btn" onclick="editCrew('${c.id}')">Edit</button></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty">No crew assigned yet.</div></td></tr>';
+      $('#equipmentList').innerHTML = project.equipment.map(e => `<div class="item"><div class="row"><strong>${e.item}</strong><span class="pill">${e.status}</span></div><div class="tiny">Qty: ${e.qty}</div><div class="muted">${e.notes}</div><div style="margin-top:10px"><button class="list-btn" onclick="editEquipment('${e.id}')">Edit equipment</button></div></div>`).join('') || '<div class="empty">No equipment entered yet.</div>';
+      $('#scheduleList').innerHTML = project.schedule.map(s => `<div class="item"><div class="row"><strong>${s.label}</strong><span>${s.time}</span></div><div class="muted">${s.notes}</div><div style="margin-top:10px"><button class="list-btn" onclick="editSchedule('${s.id}')">Edit schedule item</button></div></div>`).join('') || '<div class="empty">No schedule milestones entered yet.</div>';
+      $('#timeTable').innerHTML = project.timeEntries.map(t => `<tr><td><strong>${t.crew}</strong></td><td>${t.phase}</td><td>${formatDateTime(t.start)}</td><td>${formatDateTime(t.end)}</td><td>${hoursBetween(t.start, t.end).toFixed(2)}</td><td>${t.notes || ''}</td><td><button class="list-btn" onclick="deleteTimeEntry('${t.id}')">Delete</button></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">No time entries yet.</div></td></tr>';
+    }
+
+    function startTimer(phase) {
+      stopTimer(false);
+      state.activeTimer = { phase, start: new Date().toISOString() };
+      $$('.phase-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.phase === phase));
+      $('#timerStatus').textContent = `${phase} timer running for your current project.`;
+      state.timerInterval = setInterval(updateTimerDisplay, 1000);
+      updateTimerDisplay();
+    }
+
+    function stopTimer(save = true) {
+      if (!state.activeTimer) return;
+      clearInterval(state.timerInterval);
+      if (save) {
+        currentProject().timeEntries.unshift({ id: crypto.randomUUID(), crew: 'Me', phase: state.activeTimer.phase, start: state.activeTimer.start.slice(0,16), end: new Date().toISOString().slice(0,16), notes: 'Saved from live timer' });
+      }
+      state.activeTimer = null;
+      $$('.phase-btn').forEach(btn => btn.classList.remove('active'));
+      $('#liveTimer').textContent = '00:00:00';
+      $('#timerStatus').textContent = save ? 'Timer saved to time entries.' : 'No active timer.';
+      renderProjectDetails();
+    }
+
+    function updateTimerDisplay() {
+      if (!state.activeTimer) return;
+      $('#liveTimer').textContent = formatDuration(new Date() - new Date(state.activeTimer.start));
+    }
+
+    function openManage(title, subtitle, html) {
+      $('#manageTitle').textContent = title;
+      $('#manageSubtitle').textContent = subtitle;
+      $('#manageBody').innerHTML = html;
+      $('#manageModal').classList.remove('hidden');
+    }
+
+    function closeManage() { $('#manageModal').classList.add('hidden'); }
+
+    window.editCrew = function(id) {
+      const record = currentProject().crew.find(x => x.id === id);
+      openManage('Edit crew member', 'Update role, call time, and notes.', `
+        <div class="edit-grid">
+          <div><label>Name<input id="mcName" value="${record.name}"></label></div>
+          <div><label>Role<input id="mcRole" value="${record.role}"></label></div>
+          <div><label>Call time<input id="mcCall" value="${record.call}"></label></div>
+          <div><label>Status<input id="mcStatus" value="${record.status}"></label></div>
+        </div>
+        <div style="margin-top:12px"><label>Notes<textarea id="mcNotes">${record.notes}</textarea></label></div>
+        <div class="row" style="margin-top:16px"><button class="btn btn-danger" onclick="removeCrew('${id}')">Delete</button><button class="btn btn-primary" onclick="saveCrew('${id}')">Save changes</button></div>`);
+    }setTimeout(() => $('#saveNewCrew').onclick = () => {
+  currentProject().crew.unshift({
+    id: crypto.randomUUID(),
+    name: $('#newCrewName').value.trim(),
+    role: $('#newCrewRole').value.trim(),
+    call: $('#newCrewCall').value.trim(),
+    status: $('#newCrewStatus').value.trim(),
+    notes: $('#newCrewNotes').value.trim()
+  });
+  closeManage();
+  renderProjectDetails();
+}, 0);
+
+$('#addEquipmentBtn').onclick = () => openManage('Add equipment', 'Create a new gear line item.', `
+  <div class="edit-grid">
+    <div><label>Item<input id="newEqItem"></label></div>
+    <div><label>Quantity<input id="newEqQty" type="number" min="0" value="1"></label></div>
+    <div><label>Status<input id="newEqStatus" placeholder="Ready"></label></div>
+  </div>
+  <div style="margin-top:12px"><label>Notes<textarea id="newEqNotes"></textarea></label></div>
+  <div class="row" style="margin-top:16px">
+    <span class="tiny">Great for audio, lighting, staging, video, comms, and power.</span>
+    <button class="btn btn-primary" id="saveNewEq">Add equipment</button>
+  </div>`);
+
+setTimeout(() => $('#saveNewEq').onclick = () => {
+  currentProject().equipment.unshift({
+    id: crypto.randomUUID(),
+    item: $('#newEqItem').value.trim(),
+    qty: Number($('#newEqQty').value || 0),
+    status: $('#newEqStatus').value.trim(),
+    notes: $('#newEqNotes').value.trim()
+  });
+  closeManage();
+  renderProjectDetails();
+}, 0);
+
+$('#addScheduleBtn').onclick = () => openManage('Add schedule item', 'Create a new milestone for the event day.', `
+  <div class="edit-grid">
+    <div><label>Label<input id="newScLabel"></label></div>
+    <div><label>Time<input id="newScTime" placeholder="06:30 PM"></label></div>
+  </div>
+  <div style="margin-top:12px"><label>Notes<textarea id="newScNotes"></textarea></label></div>
+  <div class="row" style="margin-top:16px">
+    <span class="tiny">Use for dock, load-in, rehearsal, doors, show, intermission, curfew, and strike.</span>
+    <button class="btn btn-primary" id="saveNewSc">Add schedule item</button>
+  </div>`);
+
+setTimeout(() => $('#saveNewSc').onclick = () => {
+  currentProject().schedule.unshift({
+    id: crypto.randomUUID(),
+    label: $('#newScLabel').value.trim(),
+    time: $('#newScTime').value.trim(),
+    notes: $('#newScNotes').value.trim()
+  });
+  closeManage();
+  renderProjectDetails();
+}, 0);
+
+$('#saveProjectBtn').onclick = () => {
+  const name = $('#projectNameInput').value.trim();
+  if (!name) return alert('Project name is required.');
+  const lead = $('#leadCrewInput').value.trim();
+
+  const project = {
+    id: crypto.randomUUID(),
+    name,
+    client: $('#projectClientInput').value.trim() || 'Unassigned client',
+    venue: $('#projectVenueInput').value.trim() || 'Venue TBD',
+    date: $('#projectDateInput').value || new Date().toISOString().slice(0,10),
+    status: $('#projectStatusInput').value,
+    notes: $('#projectNotesInput').value.trim() || 'No notes yet.',
+    crew: lead ? [{
+      id: crypto.randomUUID(),
+      name: lead,
+      role: 'Lead',
+      call: '08:00 AM',
+      status: 'Confirmed',
+      notes: 'Starter crew entry'
+    }] : [],
+    equipment: [],
+    schedule: [
+      { id: crypto.randomUUID(), label: 'Setup Start', time: '08:00 AM', notes: 'Adjust as needed' },
+      { id: crypto.randomUUID(), label: 'Show Start', time: '06:00 PM', notes: 'Adjust as needed' },
+      { id: crypto.randomUUID(), label: 'Strike Start', time: '10:00 PM', notes: 'Adjust as needed' }
+    ],
+    timeEntries: []
+  };
+
+  state.projects.unshift(project);
+  state.currentProjectId = project.id;
+  $('#projectModal').classList.add('hidden');
+  ['projectNameInput','projectClientInput','projectVenueInput','projectDateInput','projectNotesInput','leadCrewInput']
+    .forEach(id => $('#'+id).value = '');
+  render();
+};
+
+$('#saveEntryBtn').onclick = () => {
+  const crew = $('#entryCrew').value.trim(),
+        phase = $('#entryPhase').value,
+        start = $('#entryStart').value,
+        end = $('#entryEnd').value;
+
+  if (!crew || !start || !end) return alert('Crew member, start, and end are required.');
+  if (new Date(end) <= new Date(start)) return alert('End time must be after start time.');
+
+  currentProject().timeEntries.unshift({
+    id: crypto.randomUUID(),
+    crew,
+    phase,
+    start,
+    end,
+    notes: $('#entryNotes').value.trim()
+  });
+
+  $('#entryModal').classList.add('hidden');
+  ['entryCrew','entryStart','entryEnd','entryNotes'].forEach(id => $('#'+id).value = '');
+  renderProjectDetails();
+};
+
+$('#saveBtn').onclick = () =>
+  downloadText('show-ops-backup.json', JSON.stringify({ projects: state.projects }, null, 2), 'application/json');
+
+$('#loadBtn').onclick = () => $('#fileInput').click();
+
+$('#fileInput').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  try {
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed.projects)) throw new Error('Invalid backup file');
+    state.projects = parsed.projects;
+    state.currentProjectId = state.projects[0]?.id || null;
+    render();
+  } catch {
+    alert('That backup file could not be loaded.');
+  }
+  e.target.value = '';
+};
+
+$('#csvBtn').onclick = () => {
+  const p = currentProject();
+  const rows = [['Project','Crew','Phase','Start','End','Hours','Notes']];
+  p.timeEntries.forEach(t =>
+    rows.push([p.name, t.crew, t.phase, t.start, t.end, hoursBetween(t.start, t.end).toFixed(2), t.notes || ''])
+  );
+  const csv = rows.map(r => r.map(escapeCsv).join(',')).join('\n');
+  downloadText(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-timesheet.csv`, csv, 'text/csv');
+};
+
+$('#printBtn').onclick = () => window.print();
+
+render();
